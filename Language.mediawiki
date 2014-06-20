@@ -1,3 +1,8 @@
+* Goals
+** Making it easy to write transactional code
+** Avoiding certain common errors in transactional code that might result in non-transactional behavior
+*** Example: Write access to non-transactional global state from within a transaction
+*** Example: Reading a transactional object when not in a transaction
 * Attributes
 ** Functions can:
 **# Be transactional (yay!)
