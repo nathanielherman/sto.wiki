@@ -49,3 +49,102 @@
 ** Sample code that should not generate a warning
 ** Existing Clang extension(s) doing similar work (escape analysis, concurrency bug finding, ...)
 ** Outline of work
+
+==Sample code==
+global state:
+<code>Hashtable<std::string, std::string> table;</code>
+<pre>
+atomic {
+  auto s1 = table.get("foo");
+  auto s2 = table.get("bar");
+  if (s1 == s2) {
+    if (!table.insert("baz", "hello"))
+      retry();
+  } else {
+    table.delete("foo")
+  }
+}
+</pre>
+
+Becomes:
+<pre>
+{
+// reuses last transaction object if one exists
+Transaction _t = __get_transaction();
+while (1) {
+  try {
+  auto s1 = table.get(_t, "foo");
+  auto s2 = table.get(_t, "bar");
+  if (s1 == s2) {
+    if (!table.insert(_t, "baz", "hello"))
+      _t.abort();
+  } else {
+    table.delete(_t, "foo");
+  }
+  if (_t.commit()) break;
+  } catch (Transaction::Abort E) {}
+  _t.reset(); // resets transaction state so we can reuse object
+}
+}
+</pre>
+
+End of atomic block implicitly commits
+user can also call retry() and abort(). retry() starts the transaction over and abort() exits the atomic block (and aborts the transaction).
+
+In order to insert _t arguments, we look for a transactional attribute/if that function has an overload that takes a Transaction& as its first argument.
+* We DON'T do this recursively. A function which takes a Transaction& object is expected to pass that around as it needs (i.e., we support syntactic sugar for the users of transactions but not for the implementors of the data structures).
+Data structure's decision whether to name transactional methods the same as non-transactional
+If same:
+table.get() outside of a transaction looks the same as inside, but inside it automatically becomes transactional (advantage is this fully prevents using non-transactional versions of a method inside atomic{}, disadvantage is some added subtlety).
+
+===Sample data structure code===
+<code>class Hashtable : public txnal {</code>
+<code>  Value get(Transaction& t, Key k) { ... }</code>
+A method is considered transactional if it takes a Transaction& as first argument (can also explicitly add "txn" attribute, e.g. for methods which are ok to call in transactions but don't need/use a Transaction& object).
+
+Any method which a txnal class implements that doesn't have a txn attribute/take a Transaction& argument is disallowed from being called in atomic{}.
+
+==Sample warning code==
+<pre>
+class HashTable {
+  ...
+  size_t size() {
+    return size_;
+  }
+}
+</pre>
+<pre>
+atomic {
+  ...just transactional things...
+  table.size();
+}
+</pre>
+Should raise warning "Calling non-transactional method of Hashtable<..., ...> within an atomic block"
+
+<code>std::vector<...> global_vec;</code>
+<pre>
+atomic {
+  global_vec.push_back(table.get("foo"));
+}
+</pre>
+<pre>
+void mystery_continues() {
+  global_vec.push_back("hi");
+}
+void mystery() {
+  mystery_continues();
+}
+atomic {
+  mystery();
+}
+</pre>
+<pre>
+std::vector<...> get_vec() {
+  return global_vec;
+}
+atomic {
+  get_vec().push_back("hi");
+}
+</pre>
+Should all raise warning (roughly) "Calling non-const method push_back of non-local state global_vec"
+
