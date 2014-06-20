@@ -146,5 +146,22 @@ atomic {
   get_vec().push_back("hi");
 }
 </pre>
-Should all raise warning (roughly) "Calling non-const method push_back of non-local state global_vec"
+Should all raise warning (roughly) "Calling non-const method push_back of non-local state global_vec". Will probably require escape analysis of some kind to detect what variables are possibly global (seems like LLVM/Clang has decent support for this).
+
+<pre>
+atomic {
+  std::vector<...> my_vec;
+  my_vec.push_back("foo");
+}
+</pre>
+Should NOT raise any warnings!
+
+Unclear if:
+<pre>
+atomic {
+  auto sz = global_vec.size();
+  ...
+}
+</pre>
+Should raise warnings (technically yes, but may be easier for the user if we don't warn for this).
 
