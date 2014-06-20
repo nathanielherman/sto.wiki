@@ -90,6 +90,7 @@ __reuse_transaction(_t);
 </pre>
 
 End of atomic block implicitly commits
+
 user can also call retry() and abort(). retry() starts the transaction over and abort() exits the atomic block (and aborts the transaction).
 
 In order to insert _t arguments, we look for a transactional attribute/if that function has an overload that takes a Transaction& as its first argument.
@@ -100,7 +101,9 @@ table.get() outside of a transaction looks the same as inside, but inside it aut
 
 ===Sample data structure code===
 <code>class Hashtable : public txnal {</code>
+
 <code>  Value get(Transaction& t, Key k) { ... }</code>
+
 A method is considered transactional if it takes a Transaction& as first argument (can also explicitly add "txn" attribute, e.g. for methods which are ok to call in transactions but don't need/use a Transaction& object).
 
 Any method which a txnal class implements that doesn't have a txn attribute/take a Transaction& argument is disallowed from being called in atomic{}.
@@ -109,7 +112,7 @@ Any method which a txnal class implements that doesn't have a txn attribute/take
 <pre>
 class HashTable {
   ...
-  size_t size() {
+  size_t size() const {
     return size_;
   }
 }
@@ -157,12 +160,11 @@ atomic {
 </pre>
 Should NOT raise any warnings!
 
-Unclear if:
 <pre>
 atomic {
   auto sz = global_vec.size();
   ...
 }
 </pre>
-Should raise warnings (technically yes, but may be easier for the user if we don't warn for this).
+Unclear if this should raise warnings (technically yes, but may be easier for the user if we don't warn for this).
 
