@@ -1,0 +1,7 @@
+* Attributes
+** Functions can:
+*** Be transactional (yay!)
+*** Have side effects :(
+*** Be benign
+*** Be non-transactional (e.g. a non-transactional read from a data structure)
+** 
