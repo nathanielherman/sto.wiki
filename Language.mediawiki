@@ -6,6 +6,7 @@
 * Attributes
 ** Functions can:
 **# Be transactional (yay!)
+**** [E] If a function is transactional—takes a transaction argument—then we assume it is correct.
 **# Have side effects :(
 **# Be benign/pure
 **# Be non-transactional (e.g. a non-transactional read from a data structure) (technically pure!)
