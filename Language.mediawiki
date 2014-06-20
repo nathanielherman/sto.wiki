@@ -41,3 +41,11 @@
 ** To avoid warning level "2" one must:
 *** not make syscalls
 *** not call non-const methods of shared memory objects
+
+* Next steps
+** Sample code using transactions
+** Sample code that should generate a warning
+** Warning looks like this
+** Sample code that should not generate a warning
+** Existing Clang extension(s) doing similar work (escape analysis, concurrency bug finding, ...)
+** Outline of work
