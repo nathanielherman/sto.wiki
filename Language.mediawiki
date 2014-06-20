@@ -6,7 +6,7 @@
 * Attributes
 ** Functions can:
 **# Be transactional (yay!)
-**** [E] If a function is transactional—takes a transaction argument—then we assume it is correct.
+**#* [E] If a function is transactional—takes a transaction argument—then we assume it is correct.
 **# Have side effects :(
 **# Be benign/pure
 **# Be non-transactional (e.g. a non-transactional read from a data structure) (technically pure!)
@@ -17,6 +17,11 @@
 ** Another easy place to start is just checking if they're accessing shared memory or not
 *** If not, who the hell cares
 *** If yes, all methods should really be transactional (even something like strlen, on a global string, probably shouldn't be done in an atomic block)
+**** [E] This isn't maximally useful at function granularity; want to think at object granularity
+**** Does this function, as applied to these objects, do something bad?
+**** Relevant analysis: escape analysis
+**** Escape analysis is an analysis that determines whether a reference to an object escapes the local scope
+**** Questions for pondering: How precise should the analysis be? Can we get away with a weak analysis? Should we do the analysis conservatively (i.e., we say that an object is global UNLESS we can prove it's not), or generously (i.e., we assume an object is LOCAL unless we can prove it's global)?
 ** syscalls generally shouldn't be allowed
 *** pid() or something could be, but even file.read() isn't great for guarantees we want
 ** Could maybe use const attributes to help determine side effects?
