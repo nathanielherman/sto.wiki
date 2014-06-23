@@ -1,0 +1,3 @@
+Current Hashtable uses bucket versioning/locking to detect inserts. e.g. a read that doesn't find a key logs the bucket version number and will abort if that changes (because the key could've since been inserted). These false conflicts can lead to some interesting behavior.
+For instance, we have a test which either inserts an item or deletes that item, whichever succeeds. But if you try deleting first and then inserting, that performs worse than inserting and then deleting, because a failed delete must log the bucket version to ensure the item is still not there at commit time, while a successful insert adds an invalid node and a failed insert simply logs for the presence of that node.
+
