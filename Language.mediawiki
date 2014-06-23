@@ -131,6 +131,8 @@ atomic {
   global_vec.push_back(table.get("foo"));
 }
 </pre>
+Should all raise warning (roughly) "Calling non-const method push_back of non-local state global_vec". Will probably require escape analysis of some kind to detect what variables are possibly global (seems like LLVM/Clang has decent support for this).
+
 <pre>
 void mystery_continues() {
   global_vec.push_back("hi");
@@ -142,8 +144,10 @@ atomic {
   mystery();
 }
 </pre>
+Should raise warning (roughly) "Calling non-transactional method mystery()", with perhaps "mystery() calls non-transactional function mystery_contines()" and "mystery_continues() is non-transactional because it calls non-const method push_back of non-local state global_vec". Will probably require escape analysis of some kind to detect what variables are possibly global (seems like LLVM/Clang has decent support for this).
+
 <pre>
-std::vector<...> get_vec() {
+std::vector<...>& get_vec() {
   return global_vec;
 }
 atomic {
