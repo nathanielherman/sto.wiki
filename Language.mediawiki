@@ -153,6 +153,67 @@ atomic {
 Should all raise warning (roughly) "Calling non-const method push_back of non-local state global_vec". Will probably require escape analysis of some kind to detect what variables are possibly global (seems like LLVM/Clang has decent support for this).
 
 <pre>
+void mystery_continues() __attribute__((txnal)) {
+  global_vec.push_back("hi");
+}
+void mystery() {
+  mystery_continues();
+}
+atomic {
+  mystery();
+}
+</pre>
+
+Warning at `global_vec.push_back()` ?
+
+<pre>
+void mystery_continues() __attribute__((nontxnal)) {
+  global_vec.push_back("hi");
+}
+void mystery() __attribute__((txnal)) {
+  mystery_continues();
+}
+atomic {
+  mystery();
+}
+</pre>
+
+Warning at `mystery_continues()` call site?
+
+<pre>
+void mystery_continues() __attribute__((nontxnal)) {
+  global_vec.push_back("hi");
+}
+void mystery() {
+  mystery_continues();
+}
+atomic {
+  mystery();
+}
+</pre>
+
+Warning at `mystery()` call site?
+
+<pre>
+void mystery_continues() __attribute__((nontxnal)) {
+  global_vec.push_back("hi");
+}
+void mystery();
+atomic {
+  mystery();
+}
+
+---another translation unit---
+void mystery() {
+  mystery_continues();
+}
+</pre>
+
+No warning?
+
+Or maybe a warning `mystery() should be declared with __attribute__((nontxnal))`?
+
+<pre>
 atomic {
   std::vector<...> my_vec;
   my_vec.push_back("foo");
