@@ -164,7 +164,21 @@ atomic {
 }
 </pre>
 
-Warning at `global_vec.push_back()` ?
+Warning at `global_vec.push_back()`
+
+<pre>
+void mystery_continues() <nowiki>__attribute__((txnal)) __attribute__((unsafe))</nowiki> {
+  global_vec.push_back("hi");
+}
+void mystery() {
+  mystery_continues();
+}
+atomic {
+  mystery();
+}
+</pre>
+
+No warning!
 
 <pre>
 void mystery_continues() __attribute__((nontxnal)) {
@@ -228,4 +242,3 @@ atomic {
 }
 </pre>
 Unclear if this should raise warnings (technically yes, but may be easier for the user if we don't warn for this).
-
