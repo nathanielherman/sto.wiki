@@ -3,52 +3,6 @@
 ** Avoiding certain common errors in transactional code that might result in non-transactional behavior
 *** Example: Write access to non-transactional global state from within a transaction
 *** Example: Reading a transactional object when not in a transaction
-* Attributes
-** Functions can:
-**# Be transactional (yay!)
-**#* [E] If a function is transactional—takes a transaction argument—then we assume it is correct.
-**# Have side effects :(
-**# Be benign/pure
-**# Be non-transactional (e.g. a non-transactional read from a data structure) (technically pure!)
-** Can provide support for marking functions as all of these, but the "majority" of functions will probably be unmarked
-** A transactional data structure should definitely mark all of its methods since it is being made for transactions
-*** This makes (d) pretty easy to handle because a transactional data structure's non-transactional ops will be marked
-**** User could still read from fully non-transactional data structures like std::vector tho
-** Another easy place to start is just checking if they're accessing shared memory or not
-*** If not, who the hell cares
-*** If yes, all methods should really be transactional (even something like strlen, on a global string, probably shouldn't be done in an atomic block)
-**** [E] This isn't maximally useful at function granularity; want to think at object granularity
-**** Does this function, as applied to these objects, do something bad?
-**** Relevant analysis: escape analysis
-**** Escape analysis is an analysis that determines whether a reference to an object escapes the local scope
-**** Questions for pondering: How precise should the analysis be? Can we get away with a weak analysis? Should we do the analysis conservatively (i.e., we say that an object is global UNLESS we can prove it's not), or generously (i.e., we assume an object is LOCAL unless we can prove it's global)?
-** syscalls generally shouldn't be allowed
-*** pid() or something could be, but even file.read() isn't great for guarantees we want
-** Could maybe use const attributes to help determine side effects?
-*** const shared memory is fine to access
-*** a const reference to mutable shared memory is still not great but at least we're not directly performing side effects on it
-**** even if they don't have a const reference to an object, we could detect side-effect-ness of a lot of functions (particularly those in STL) by seeing if the functions have a const attribute or not.
-
-* Proposal
-** All transactional methods should be marked as such (could also be used to make them take an implicit transaction arg)
-** Any other shared memory accessed during a transaction should really be const
-*** How to determine what is or isn't shared memory is not trivial--local heap allocated variables that haven't been shared are actually okay, but it's not that easy to determine when a heap var is shared
-**** Could just say if we (this function) allocated the variable we consider it unshared?
-**** Maybe Clang Static Analyzer can help with this? (It is pretty good about finding ownership of Obj-C stuff, dunno about C++)
-**** Also have to deal with multiple layers of indirection: a pointer to a pointer to a pointer to global shared memory (could just punt here)
-*** Provide annotation for non-const global shared memory which is not modified concurrently (e.g. nthreads variable--must be modified from a command line argument but is constant after that)
-*** Accessing non-const shared memory is warning level "1"
-** To avoid warning level "2" one must:
-*** not make syscalls
-*** not call non-const methods of shared memory objects
-
-* Next steps
-** Sample code using transactions
-** Sample code that should generate a warning
-** Warning looks like this
-** Sample code that should not generate a warning
-** Existing Clang extension(s) doing similar work (escape analysis, concurrency bug finding, ...)
-** Outline of work
 
 ==Sample code==
 global state:
