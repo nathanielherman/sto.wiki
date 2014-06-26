@@ -1,0 +1,4 @@
+One idea is to have unpack free the value. this won't work well for keys because they need to be unpacked at likely each virtual method call (lock, unlock, install, check, undo, afterC)! But could be all right for rdata/wdata (though sometimes we read rdata/wdata twice, e.g. to read our writes).
+
+IDEA: we essentially want to free all rdata's, wdata's, etc. at the end. One way to do this is to just flag each entry in the transaction set as needing a free or not and doing that at the end. possibly tricky part is figuring out the cast for any destructor calls we need? I don't understand all the destructor magiks stuff that well...
+But we could at least free the malloc'd region without any type data.
