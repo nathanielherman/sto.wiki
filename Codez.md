@@ -1,4 +1,4 @@
-<code>
+<pre>
 MassTrans<SharedString> tree;
 MassTrans<SharedArray<int>> tree2;
 
@@ -16,4 +16,4 @@ atomic {
  });
 }
 
-</code>
+</pre>
