@@ -16,6 +16,7 @@
     }
 
 possible solution to realloc problem:
+
      class SharedString {
         install(TransItem& item) {
             // returns NULL if append is performed in-place
