@@ -33,7 +33,7 @@ possible solution to realloc problem:
 probably better solution Eddie suggested:
 * at call time, not commit time, object decides if it's going to need a realloc, and if so, does the locked lookup right there (keeping v# etc the same, until commit time). 
 * how do we/how does silo handle this with other concurrent updates?? e.g. t1 stores e1 to update, t2 finds e1 needs to be resized to update so does a locked lookup to replace with e2.
-* * solution: at locked lookup time: 1) lock e1, mark invalid. 2) copy e1 to e2. 3) put e2 into the table in place of e1 and rcu_free e1. Now t1 will be forced to abort (or, it will commit before step 1 and e2 will have the value t1 set).
+ * solution: at locked lookup time: 1) lock e1, mark invalid. 2) copy e1 to e2. 3) put e2 into the table in place of e1 and rcu_free e1. Now t1 will be forced to abort (or, it will commit before step 1 and e2 will have the value t1 set).
 *** one unfortunate, but hopefully not very likely side effect, is that we can potentially make reads abort twice from a single update. e.g., t1 does a read of e1, then t2 replaces e1 with e2 during execution time, so t1 aborts at commit time. then t1 tries again, reads e2, then t2 commits, then t1 aborts again because e2's v# changed.
 
 
