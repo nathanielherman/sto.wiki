@@ -1,8 +1,7 @@
-<pre>
-MassTrans<SharedString> tree;
-MassTrans<SharedArray<int>> tree2;
+    MassTrans<SharedString> tree;
+    MassTrans<SharedArray<int>> tree2;
 
-atomic {
+    atomic {
  // what to do in case of reallocs
  tree["foo"].append("bar");
  tree["a"] = "d";
