@@ -17,7 +17,7 @@
 
 possible solution to realloc problem:
 
-     class SharedString {
+    class SharedString {
         install(TransItem& item) {
             // returns NULL if append is performed in-place
             SharedString *s = this->do_append(item.write_value());
@@ -28,4 +28,4 @@ possible solution to realloc problem:
 
         // somehow has a reference to the thing that contains it.
         Container *c;
-     }
+    }
