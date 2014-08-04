@@ -40,3 +40,11 @@ probably better solution Eddie suggested:
 * alternatives:
  * when e1 is replaced, it has a next pointer that is pointed at e2, so other transactions can find that.
  * if t2 replaces e1 with e2 before commit time, it still stores e1 and waits to invalidate e1 til commit time (seems dumb)
+
+
+What we're trying to solve:
+* solutions that make sense for trivial values (just a versioned value basically)
+* solutions that work for nontrivial values
+** Pointers on pointers may be the best solution (that may be what a std::string shared object would have to do anyway)
+* solutions that can be Xtra smart like inlining version with the string data
+* what to do with range queries
