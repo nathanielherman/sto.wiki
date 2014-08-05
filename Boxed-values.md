@@ -93,7 +93,7 @@ private:
     version_type version_;
     int capacity_, length_;
     char value_[0];
-    boxed_versioned_value(version_type version, Str value, int capacity)
+    inline_string_versioned_value(version_type version, Str value, int capacity)
         : version_(version), capacity_(std::max(value.length(), capacity)), length_(value.length()) {
         memcpy(value_, value.data(), value.length());
     }
