@@ -62,7 +62,7 @@ public:
     static inline_string_versioned_value* make(version_type version, value_type&& value) {
         return make(version, value, value.length());
     }
-    static inline_string_versioned_value* make(version_type version, const value& value, int new_length) {
+    static inline_string_versioned_value* make(version_type version, const value_type& value, int new_length) {
         size_t size = sizeof(*this) + std::max(value.length(), new_length);
         return new(new char[size]) inline_string_versioned_value(version, value, new_length);
     }
