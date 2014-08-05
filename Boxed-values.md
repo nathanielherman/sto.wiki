@@ -7,5 +7,7 @@ public:
     boxed_versioned_value<T>* change(value_type&& value);
     version_type version() const;
     const T& value() const;
+    void lock();
+    void unlock();
 }
 ```
