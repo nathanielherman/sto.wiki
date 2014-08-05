@@ -67,7 +67,7 @@ public:
         return new(new char[size]) inline_string_versioned_value(version, value, new_length);
     }
     boxed_versioned_value<T>* change(const value_type& value_to_be_applied) {
-        if (value_to_be_applied.length() < capacity_)
+        if (value_to_be_applied.length() <= capacity_)
             return this;
         else
             return make(version(), value(), value_to_be_applied.length());
