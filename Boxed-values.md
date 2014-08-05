@@ -66,7 +66,7 @@ public:
         size_t size = sizeof(*this) + std::max(value.length(), new_length);
         return new(new char[size]) inline_string_versioned_value(version, value, new_length);
     }
-    boxed_versioned_value<T>* change(const value_type& value_to_be_applied) {
+    inline_string_versioned_value* change(const value_type& value_to_be_applied) {
         if (value_to_be_applied.length() <= capacity_)
             return this;
         else
