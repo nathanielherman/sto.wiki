@@ -75,7 +75,7 @@ public:
     void apply_update(value_type&& value) {
         lock();
         MARK INVALID;
-        assert(value.length() < capacity_);
+        assert(value.length() <= capacity_);
         memcpy(value_, value.data(), value.length());
         length_ = value.length();
         UPDATE VERSION;
