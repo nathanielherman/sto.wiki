@@ -3,13 +3,34 @@ template <typename T> boxed_versioned_value {
 public:
     typedef T value_type;
     typedef uint64_t /*???*/ version_type;
-    static boxed_versioned_value<T>* make(version_type version, value_type&& value);
-    boxed_versioned_value<T>* change(const value_type& value_to_be_applied);
-    void apply_update(value_type&& value);
-    version_type version() const;
-    const T& value() const;
+    static boxed_versioned_value<T>* make(version_type version, value_type&& value) {
+        return new boxed_versioned_value<T>(version, std::move(value));
+    }
+    boxed_versioned_value<T>* change(const value_type& value_to_be_applied) {
+        return this;
+    }
+    void apply_update(value_type&& value) {
+        lock();
+        value_type* old_value = value_;
+        value_ = new value_type(std::move(value));
+        RCU FREE old_value;
+        UPDATE VERSION;
+        unlock();
+    }
+    version_type version() const {
+        return version_;
+    }
+    const T& value() const {
+        return *value_;
+    }
     void lock();
     void unlock();
+private:
+    version_type version_;
+    value_type* value_;
+    boxed_versioned_value(version_type version, value_type&& value)
+        : version_(version), value_(new value_type(std::move(value))) {
+    }
 }
 ```
 
