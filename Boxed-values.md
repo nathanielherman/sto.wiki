@@ -51,3 +51,52 @@ How to use to update during commit:
 boxed_versioned_value<T>* vers_value = WRITE SET MEMBER;
 vers_value->apply_update(std::move(new_value));
 ```
+
+--------
+
+```c++
+class inline_string_versioned_value {
+public:
+    typedef Str value_type;
+    typedef uint64_t /*???*/ version_type;
+    static inline_string_versioned_value* make(version_type version, value_type&& value) {
+        return make(version, value, value.length());
+    }
+    static inline_string_versioned_value* make(version_type version, const value& value, int new_length) {
+        size_t size = sizeof(*this) + std::max(value.length(), new_length);
+        return new(new char[size]) inline_string_versioned_value(version, value, new_length);
+    }
+    boxed_versioned_value<T>* change(const value_type& value_to_be_applied) {
+        if (value_to_be_applied.length() < capacity_)
+            return this;
+        else
+            return make(version(), value(), value_to_be_applied.length());
+    }
+    void apply_update(value_type&& value) {
+        lock();
+        MARK INVALID;
+        assert(value.length() < capacity_);
+        memcpy(value_, value.data(), value.length());
+        length_ = value.length();
+        UPDATE VERSION;
+        unlock();
+    }
+    version_type version() const {
+        return version_;
+    }
+    Str value() const {
+        return Str(value_, length_);
+    }
+    void lock();
+    void unlock();
+private:
+    version_type version_;
+    int capacity_, length_;
+    char value_[0];
+    boxed_versioned_value(version_type version, Str value, int capacity)
+        : version_(version), capacity_(std::max(value.length(), capacity)), length_(value.length()) {
+        memcpy(value_, value.data(), value.length());
+    }
+}
+```
+
