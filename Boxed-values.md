@@ -15,7 +15,7 @@ public:
 How to use to update:
 
 ```c++
-boxed_version_value<T>* old_vers_value = ...;
+boxed_versioned_value<T>* old_vers_value = ...;
 boxed_versioned_value<T>* new_vers_value = old_vers_value->change(new_value);
 if (new_vers_value != old_vers_value) {
     old_vers_value->rcu_free();
