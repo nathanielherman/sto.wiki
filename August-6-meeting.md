@@ -8,8 +8,8 @@
      * Only sort the writes (not reads) in a transaction
      * Use jemalloc, string arenas, and overwriting of values in the tree to reduce malloc calls/slowness
     * Performance graphs:
-      ![](images/tpcc.png =200x)
-      ![](images/ycsb.png =200x)
+      ![](images/tpcc.png =200x200)
+      ![](images/ycsb.png =200x200)
     * Code interface looks like:
      * MassTrans class which supports transGet, transPut, transInsert, etc.
       * light wrapper on top of that for interfacing with TPC-C code
