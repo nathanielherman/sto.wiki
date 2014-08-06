@@ -124,4 +124,4 @@ Box {
 
 ```
 
-And then you do ```c++ MassTrans<V, Box> tree;``` (where Box defaults to the version, value box)
+And then you do ```MassTrans<V, Box> tree;``` (where Box defaults to the version, value box)
