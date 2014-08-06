@@ -19,5 +19,5 @@
 * Better support for overwritable values
 * STAMP
  * In particular, a few of the benchmarks (network intrusion detection and gene sequencing) look interesting to get an idea of what non-database-y uses STM/specifically our system has
-  * These tests use data structures such as linked lists and queues, which can probably be better implemented at a higher level than just using traditional STM
+  * These tests use data structures such as linked lists and queues, which can probably be better implemented at a higher level than just using traditional STM (i.e., our system should have some success here)
 * PLDI paper plans... "what have we done?"
