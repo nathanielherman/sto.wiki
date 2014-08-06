@@ -124,4 +124,4 @@ Box {
 
 ```
 
-And then you do <code>MassTrans<V, Box> tree;</code> (where Box defaults to the version, value box)
+And then you do <pre><code>MassTrans<V, Box> tree;</code></pre> (where Box defaults to the version, value box)
