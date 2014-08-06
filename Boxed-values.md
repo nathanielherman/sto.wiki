@@ -100,3 +100,28 @@ private:
 }
 ```
 
+ACTUAL INTERFACE NATE USED (this is a description of the interface someone would need to implement to make their own custom box):
+
+```c++
+Box {
+  typedef value value_type;
+  typedef version version_type;
+
+  static Box* make(const value_type& val, version_type version);
+
+  // we need this too because we have to: check if it needs a resize; lock/mark invalid the old value; THEN call resizeIfNeeded, do the locked update etc.
+  bool needsResize(const value_type& potential_value);
+
+  // returns "this" if no resize needed
+  Box* resizeIfNeeded(const value_type& potential_value)
+
+  void set_value(const value_type& v);
+  // could just be value_type (not const&)
+  const value_type& read_value();
+
+  version_type& version();
+};
+
+```
+
+And then you do MassTrans<V, Box> tree; (where Box defaults to the version, value box)
