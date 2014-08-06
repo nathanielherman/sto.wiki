@@ -17,6 +17,11 @@
 ## Where we are going
 
 * Better support for overwritable values
+ * Mostly done now
+ * Our interface for this is as follows:
+  * For trivial types we store them in the tree as a boxed (version, value) pair
+  * For nontrivial types, by default, we store them in the tree as a boxed (version, value*) pair (i.e. double boxed), so we can do atomic updates/rcu freeing
+  * Can also template the tree with a custom box type, for instance our version of Silo uses a box of (version, size, capacity, data) (i.e., all needed data is stored in the same allocation)
 * STAMP
  * In particular, a few of the benchmarks (network intrusion detection and gene sequencing) look interesting to get an idea of what non-database-y uses STM/specifically our system has
   * These tests use data structures such as linked lists and queues, which can probably be better implemented at a higher level than just using traditional STM (i.e., our system should have some success here)
