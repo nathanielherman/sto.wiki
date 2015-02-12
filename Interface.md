@@ -3,10 +3,10 @@
 Transactional programs work as follows:
 
 1. The user initiates a transaction by declaring a `Transaction` object.
-2. The user calls transaction-aware methods on transaction-aware objects, such as “transactional read,” “transactional write,” “transactional look up item,” “transactional remove key.” In this description, those methods are assumed to take the relevant `Transaction` object as an argument; we hope in the long run to develop syntactic sugar that supplies that object automatically. We’ll call those transaction-aware methods *txn-methods*.
-3. The implementation of each txn-method interacts with the `Transaction` object, for instance to record the version number read or the value written. The `Transaction` object exports an interface for this purpose; call it the *txn-store* interface. The txn-store interface basically comprises a read-set and a write-set. Users never call the txn-store interface directly.
+2. The user calls transaction-aware methods on transaction-aware objects. Example methods are “transactional read,” “transactional write,” “transactional look up item,” “transactional remove key.” In this description, those methods are assumed to take the relevant `Transaction` object as an argument; we hope in the long run to develop syntactic sugar that supplies that object automatically. We’ll call those transaction-aware methods *txn-methods*.
+3. The implementation of each txn-method interacts with the `Transaction` object, for instance to record the version number read or the value written. The `Transaction` object exports an interface for this purpose; call it the *txn-store* interface. The txn-store interface basically comprises a read-set and a write-set. Users never call the txn-store interface directly, but designers must interact with it.
 4. The user commits or aborts the transaction by calling a method on the `Transaction`. This passes control to the `Transaction` object.
-5. The `Transaction` object verifies the transaction and either commits or aborts it. During the commit protocol, it iterates through the txn-store and interacts with the relevant transaction-aware objects. The transaction-aware objects export an interface for this purpose called the *txn-commit* interface. Users never call the txn-commit interface directly.
+5. The `Transaction` object verifies the transaction and either commits or aborts it. During the commit protocol, it iterates through the txn-store and interacts with the relevant transaction-aware objects. The transaction-aware objects export an interface for this purpose called the *txn-commit* interface. Users never call the txn-commit interface directly, but designers must implement it.
 
 ## Txn-method
 
@@ -19,26 +19,67 @@ class Array1<T> : public Shared { ...
 };
 ```
 
+Users call txn-methods.
+
 ## Txn-store
+
+The txn-store interface is intended for txn-methods to use. A txn-method calls `Transaction::item` to fetch a “transaction item,” which represents the state for a given transaction, shared object, and key. A TransItem is essentially an abstract-datatype version of a transactional memory word. The txn-method then calls methods on the `TransItem` to store relevant information about the transaction, such as the read version and the written value.
+
+```c++
+class Transaction { ...
+    TransItem item<K>(Shared* shared, K key);
+};
+
+class TransItem {
+    K key<K>() const;
+
+    bool has_read() const;
+    bool has_write() const;
+    bool has_undo() const;
+    bool has_after_commit() const;
+
+    void add_read<T>(T version);
+    void add_write<T>(T value);
+    void add_undo();
+    void add_after_commit();
+
+    T read_value<T>();
+    T write_value<T>();
+
+    void remove_key<K>(); // free storage for key if necessary
+    void remove_read<T>(); // also frees read_value<T> if any
+    void remove_write<T>(); // also frees write_value<T> if any
+    void remove_undo();
+    void remove_after_commit();
+
+    // TransItem also exports other methods for convenience use by Shared objects,
+    // such as a set of boolean flags.
+};
+```
 
 ## Txn-commit
 
-The txn-commit interface is  `Shared` interface comprises methods called by `Transaction` during commit or abort time. Users never call Shared methods directly. Instead, they call transaction-aware methods appropriate for the shared objects’ types (e.g., “add item,” “remove item”). We ca
+The txn-commit interface comprises methods called by `Transaction` during commit or abort time. Users never call txn-commit methods directly. Instead, they call txn-methods appropriate for the shared objects’ types (e.g., “add item,” “remove item”). The txn-commit interface is implemented by every shared object, and is defined on the `Shared` class.
 
-Each `Shared` method takes a `TransItem`, described below, which holds an item’s transactional state: the version number read, if any; the value written, if any; and the relevant key, if the `Shared` is a container. The `TransItem` was created by
+Each `Shared` method takes a `TransItem`, described below, which holds an item’s transactional state: the version number read, if any; the value written, if any; and the relevant key, if the `Shared` is a container.
 
 ```c++
 class Shared {
 public:
-    abstract virtual bool check(TransItem& item, Transaction& t);
     abstract virtual void lock(TransItem& item);
-    abstract virtual void unlock(TransItem& item);
+    abstract virtual bool check(TransItem& item, Transaction& t);
     abstract virtual void install(TransItem& item);
+    abstract virtual void unlock(TransItem& item);
 
-    // optional; default implementations do nothing
-    virtual void undo(TransItem& item);
-    virtual void after_commit(TransItem& item);
-    virtual void cleanup(TransItem& item);
+    // optional; default implementation does nothing
+    virtual void cleanup(TransItem& item, bool committed);
 };
 ```
 
+The implementations of these methods should act as follows.
+
+* `lock`: Lock the state corresponding to the item. Called only on items with `has_write()`.
+* `check`: Verify that the item may commit. Called only on items with `has_read()`. Returns true if the item may commit (e.g., the read version has not changed), false otherwise.
+* `install`: Perform the write. Called on items with `has_write()` at the commit point, assuming all `check` methods returned true. The items are locked by `lock()`.
+* `unlock`: Unlock the state corresponding to the item. Called only on items with `has_write()`.
+* `cleanup`: Clean up the state corresponding to the item. This should free any storage allocated by the shared object for the item, such as strings allocated for values. Combines the functionality of `undo()` and `after_commit()`. Is *not* called with the item locked.
