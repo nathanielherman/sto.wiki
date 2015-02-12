@@ -62,7 +62,7 @@ class TransItem {
 
 The txn-commit interface comprises methods called by `Transaction` during commit or abort time. Users never call txn-commit methods directly. Instead, they call txn-methods appropriate for the shared objects’ types (e.g., “add item,” “remove item”). The txn-commit interface is implemented by every shared object, and is defined on the `Shared` class.
 
-Each `Shared` method takes a `TransItem`, described below, which holds an item’s transactional state: the version number read, if any; the value written, if any; and the relevant key, if the `Shared` is a container.
+Each `Shared` method takes a `TransItem`, described above, which holds an item’s transactional state: the version number read, if any; the value written, if any; and the relevant key, if the `Shared` is a container.
 
 ```c++
 class Shared {
