@@ -35,13 +35,9 @@ class TransItem {
 
     bool has_read() const;
     bool has_write() const;
-    bool has_undo() const;
-    bool has_after_commit() const;
 
     void add_read<T>(T version);
     void add_write<T>(T value);
-    void add_undo();
-    void add_after_commit();
 
     T read_value<T>();
     T write_value<T>();
@@ -49,11 +45,16 @@ class TransItem {
     void remove_key<K>(); // free storage for key if necessary
     void remove_read<T>(); // also frees read_value<T> if any
     void remove_write<T>(); // also frees write_value<T> if any
+
+    // TransItem also exports other methods for convenience,
+    // especially a set of boolean flags. These methods and
+    // state are uninterpreted by Transaction.
+    bool has_undo();
+    bool has_after_commit();
+    void add_undo();
+    void add_after_commit();
     void remove_undo();
     void remove_after_commit();
-
-    // TransItem also exports other methods for convenience use by Shared objects,
-    // such as a set of boolean flags.
 };
 ```
 
