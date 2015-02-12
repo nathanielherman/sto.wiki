@@ -58,6 +58,8 @@ class TransItem {
 };
 ```
 
+The `Transaction::item()` method looks up an existing item with the same shared object and key and returns it if it exists. If not found, the method creates a new item, adds it to the item list, and returns it. This new item is empty except for the key (`has_read()` and `has_write()` are false).
+
 ## Txn-commit
 
 The txn-commit interface comprises methods called by `Transaction` during commit or abort time. Users never call txn-commit methods directly. Instead, they call txn-methods appropriate for the shared objects’ types (e.g., “add item,” “remove item”). The txn-commit interface is implemented by every shared object, and is defined on the `Shared` class.
