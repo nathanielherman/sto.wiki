@@ -14,8 +14,8 @@ Txn-methods are data-type-specific, so there’s no single definition of the int
 
 ```c++
 class Array1<T> : public Shared { ...
-    T transRead(Transaction& t, const Key& k);
-    void transWrite(Transaction& t, const Key& k, const T& v);
+    T transRead(Transaction& t, int index);
+    void transWrite(Transaction& t, int index, const T& v);
 };
 ```
 
@@ -23,15 +23,15 @@ Users call txn-methods.
 
 ## Txn-store
 
-The txn-store interface is intended for txn-methods to use. A txn-method calls `Transaction::item` to fetch a “transaction item,” which represents the state for a given transaction, shared object, and key. A TransItem is essentially an abstract-datatype version of a transactional memory word. The txn-method then calls methods on the `TransItem` to store relevant information about the transaction, such as the read version and the written value.
+The txn-store interface is intended for txn-methods to use. A txn-method calls `Transaction::item` to fetch a “transaction item,” which represents the state for a given transaction, shared object, and subobject UID. A TransItem is essentially an abstract-datatype version of a transactional memory word. The txn-method then calls methods on the `TransItem` to store relevant information about the transaction, such as the read version and the written value.
 
 ```c++
 class Transaction { ...
-    TransItem item<K>(Shared* shared, K key);
+    TransItem item(Shared* shared, uid_type uid);
 };
 
 class TransItem {
-    K key<K>() const;
+    uid_type uid() const;
 
     bool has_read() const;
     bool has_write() const;
@@ -42,7 +42,6 @@ class TransItem {
     T read_value<T>();
     T write_value<T>();
 
-    void remove_key<K>(); // free storage for key if necessary
     void remove_read<T>(); // also frees read_value<T> if any
     void remove_write<T>(); // also frees write_value<T> if any
 
@@ -58,29 +57,29 @@ class TransItem {
 };
 ```
 
-The `Transaction::item()` method looks up an existing item with the same shared object and key and returns it if it exists. If not found, the method creates a new item, adds it to the item list, and returns it. This new item is empty except for the key (`has_read()` and `has_write()` are false).
+The `Transaction::item()` method looks up an existing item with the same shared object and UID and returns it if it exists. If not found, the method creates a new item, adds it to the item list, and returns it. This new item is empty except for the UID (`has_read()` and `has_write()` are false).
 
 `Transaction::item()` can be expensive, since it must search the read and write sets for an existing occurrence of the item. This is often not required. For performance reasons, we also provide other special-purpose methods for adding items. These multiple methods are an alternative to the `combine` interface from the proposal. It is not clear to us how many of them are important for performance.
 
 ```c++
 class Transaction { ...
-    TransItem insert_item<K>(Shared* shared, K key);
-    TransItem read_item<K>(Shared* shared, K key);
-    TransItem fresh_item<K>(Shared* shared, K key);
+    TransItem insert_item(Shared* shared, uid_type uid);
+    TransItem read_item(Shared* shared, uid_type uid);
+    TransItem fresh_item(Shared* shared, uid_type uid);
 };
 ```
 
-* `insert_item`: Add an item for a key that *must not* be in the read or write set yet. Used when inserting new items into containers.
-* `read_item`: Add an item for a key that will be read (not written). The designer must not call `add_write()` on the resulting item. In some cases this can be faster.
-* `fresh_item`: Create a new item for a given key. The returned item will always have `!has_read() && !has_write()`. Used when read-my-writes is not required.
+* `insert_item`: Add an item for a subobject that *must not* be in the read or write set yet. Used when inserting new subobjects into containers.
+* `read_item`: Add an item for a subobject that will be read (not written). The designer must not call `add_write()` on the resulting item. In some cases this can be faster than `item`.
+* `fresh_item`: Create a new item for a given subobject. The returned item will always have `!has_read() && !has_write()`. Used when read-my-writes is not required.
 
-Not described here is the method we use to compare keys. This is actually unresolved in our current code. Something like `compare()` will be required, but for efficiency with the common case of pointer/integer keys, we will need to do it differently.
+Not described here is the method we use to compare UIDs. This is actually unresolved in our current code; we don’t support arbitrary UIDs (we basically assume UIDs are pointers).
 
 ## Txn-commit
 
 The txn-commit interface comprises methods called by `Transaction` during commit or abort time. Users never call txn-commit methods directly. Instead, they call txn-methods appropriate for the shared objects’ types (e.g., “add item,” “remove item”). The txn-commit interface is implemented by every shared object, and is defined on the `Shared` class.
 
-Each `Shared` method takes a `TransItem`, described above, which holds an item’s transactional state: the version number read, if any; the value written, if any; and the relevant key, if the `Shared` is a container.
+Each `Shared` method takes a `TransItem`, described above, which holds an item’s transactional state: the version number read, if any; the value written, if any; and the relevant UID, if the `Shared` is a container.
 
 ```c++
 class Shared {
