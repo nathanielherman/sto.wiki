@@ -60,6 +60,22 @@ class TransItem {
 
 The `Transaction::item()` method looks up an existing item with the same shared object and key and returns it if it exists. If not found, the method creates a new item, adds it to the item list, and returns it. This new item is empty except for the key (`has_read()` and `has_write()` are false).
 
+`Transaction::item()` can be expensive, since it must search the read and write sets for an existing occurrence of the item. This is often not required. For performance reasons, we also provide other special-purpose methods for adding items. These multiple methods are an alternative to the `combine` interface from the proposal. It is not clear to us how many of them are important for performance.
+
+```c++
+class Transaction { ...
+    TransItem insert_item<K>(Shared* shared, K key);
+    TransItem read_item<K>(Shared* shared, K key);
+    TransItem fresh_item<K>(Shared* shared, K key);
+};
+```
+
+* `insert_item`: Add an item for a key that *must not* be in the read or write set yet. Used when inserting new items into containers.
+* `read_item`: Add an item for a key that will be read (not written). The designer must not call `add_write()` on the resulting item. In some cases this can be faster.
+* `fresh_item`: Create a new item for a given key. The returned item will always have `!has_read() && !has_write()`. Used when read-my-writes is not required.
+
+Not described here is the method we use to compare keys. This is actually unresolved in our current code. Something like `compare()` will be required, but for efficiency with the common case of pointer/integer keys, we will need to do it differently.
+
 ## Txn-commit
 
 The txn-commit interface comprises methods called by `Transaction` during commit or abort time. Users never call txn-commit methods directly. Instead, they call txn-methods appropriate for the shared objects’ types (e.g., “add item,” “remove item”). The txn-commit interface is implemented by every shared object, and is defined on the `Shared` class.
