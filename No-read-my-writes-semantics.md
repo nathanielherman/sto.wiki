@@ -6,7 +6,7 @@ write-then-read:
 
 insert-then-any write: abort, will never finish.
 
-delete-then-put: put will return successful at transaction time, but the final result will be a delete.
+delete-then-put: put will return successful at transaction time, but the final result will be a delete (incorrect).
 
 delete-then-delete: both deletes would claim to be successful at transaction time; second remove would probably assert fail at commit time, or if asserts were disabled it'd be fine
 
