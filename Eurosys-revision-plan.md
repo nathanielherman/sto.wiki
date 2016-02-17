@@ -38,20 +38,46 @@
 >                        ===== Paper weaknesses =====
 > 
 > - Part of the text is vague (especially sections 2 and 3.5). 
-> 
+
+We will try to fix this.
+
 > - I am not sure you can safely disable opacity in a C++ application. How do
 >   you know that opacity is not required in a given C++ program (like the
 >   benchmarks in section 5)? If opacity is violated, then a transaction may
 >   have an irreversible effect (e.g., transaction may write to memory that is
 >   not protected/managed by STO).
 
+I'm not sure how best to address this. We clearly need to address this misunderstanding, but it feels to us like that might be difficult.
 
+First off, the *application* disables opacity (via a compile time switch). We don't disable opacity independent of the application. So the application promises that it will behave safely. STO applications also promise that transactions will not have irreversible effect. This is not actually different from TL2/STAMP (a TL2/STAMP application can write to arbitrary memory inside a transaction, including memory not managed by the STM).
+
+How do we know that disabling opacity is safe for a given application? Well, here is a toy application for which disabling opacity is safe:
+
+```
+Sto::Array<int, 300> a;
+int thread_func(int n) {
+    for (int i = 0; i + n <= 300; i += n) {
+        TRANSACTION {
+            int tmp = a[i];
+            a[i] = a[i + n - 1];
+            a[i + n - 1] = a[i];
+        }
+    }
+}
+... spawn a bunch of thread_funcs ...
+```
+
+Opacity aborts a transaction as soon as the transaction observes inconsistent state. Such a transaction can never commit, but it might otherwise behave badly—access invalid memory, go into an infinite loop, cause a runtime error such as divide-by-zero. But observe that the transaction above can *never* behave badly. The code inside the transaction cannot go into an infinite loop, it never accesses invalid memory, there is no potentially undefined behavior. All potentially-problematic memory accesses are to transactional objects (specifically `a`), and Sto data structures must ensure safety. So this particular application may safely disable opacity.
+
+We are asserting that Silo running TPC-C is also safe without opacity. We assert this because we wrote Silo. But we worry that a simple assertion is not convincing.
+
+Perhaps what's needed is a set of rules that describe when opacity can be safely left out. First cut: If all potentially-problematic memory accesses are encapsulated within transactional objects, and no transaction can loop indefinitely or cause a runtime error, then an application may safely disable opacity.
 
 > - STO will probably have limited performance for read-only transactions
 >   (compared to existing approaches like TL2) because STO's commit protocol
 >   always checks all read items (in TL2, for example, a read-only transaction
 >   is not required to check all read items). See more details below.
-> 
+
 >                    ===== Comments for the authors =====
 > 
 > - Some commutativity properties cannot be utilized by STO. For example, the
@@ -70,12 +96,16 @@
 > - sizeof(TItem) should be a function of sizeof(R) and sizeof(W). How do you
 >   know the size of TItem if sizeof(R) and sizeof(W) depend of the data
 >   structure implementations?
-> 
+
+“Simple” `R` and `W` objects are stored in the `TItem` directly. (C++ terms: objects with `sizeof(T) <= sizeof(void*)`, and that are trivially-copyable `std::is_trivially_copyable<T>::value == true`.) Other items are stored in a separate buffer, and `TItem` holds a pointer into that buffer. This lets Sto support large objects, though at a cost for those objects.
+
 > - In TObject: why do you use a "lock" method rather than a "trylock" method?
 >   If a logical item is already locked by another transaction, then the current
 >   transaction will probably be aborted. Furthermore, if "trylock" is used,
 >   then there is no need to sort the items (to prevent deadlocks).
-> 
+
+We're going to experiment with trylock, thanks!
+
 > - If the global version is stored in a single global variable, then why do you
 >   need to call "increment_version" in figure 2?
 > 
