@@ -69,7 +69,7 @@ int thread_func(int n) {
 
 Opacity aborts a transaction as soon as the transaction observes inconsistent state. Such a transaction can never commit, but it might otherwise behave badly—access invalid memory, go into an infinite loop, cause a runtime error such as divide-by-zero. But observe that the transaction above can *never* behave badly. The code inside the transaction cannot go into an infinite loop, it never accesses invalid memory, there is no potentially undefined behavior. All potentially-problematic memory accesses are to transactional objects (specifically `a`), and Sto data structures must ensure safety. So this particular application may safely disable opacity.
 
-We are asserting that Silo running TPC-C is also safe without opacity. We assert this because we wrote Silo. But we worry that a simple assertion is not convincing.
+We are asserting that Silo running TPC-C is also safe without opacity. We assert this because we wrote Silo. But we worry that a simple assertion is not convincing for the reader.
 
 Perhaps what's needed is a set of rules that describe when opacity can be safely left out. First cut: If all potentially-problematic memory accesses are encapsulated within transactional objects, and no transaction can loop indefinitely or cause a runtime error, then an application may safely disable opacity.
 
@@ -77,6 +77,8 @@ Perhaps what's needed is a set of rules that describe when opacity can be safely
 >   (compared to existing approaches like TL2) because STO's commit protocol
 >   always checks all read items (in TL2, for example, a read-only transaction
 >   is not required to check all read items). See more details below.
+
+FWIW, if opacity is enabled, we don't need to check all read items.
 
 >                    ===== Comments for the authors =====
 > 
@@ -97,7 +99,7 @@ Perhaps what's needed is a set of rules that describe when opacity can be safely
 >   know the size of TItem if sizeof(R) and sizeof(W) depend of the data
 >   structure implementations?
 
-“Simple” `R` and `W` objects are stored in the `TItem` directly. (C++ terms: objects with `sizeof(T) <= sizeof(void*)`, and that are trivially-copyable `std::is_trivially_copyable<T>::value == true`.) Other items are stored in a separate buffer, and `TItem` holds a pointer into that buffer. This lets Sto support large objects, though at a cost for those objects.
+“Simple” `R` and `W` objects are stored in the `TItem` directly. (C++ terms: pointer-sized objects `sizeof(T) <= sizeof(void*)` that are trivially-copyable `std::is_trivially_copyable<T>::value == true`.) Other items are stored in separately-allocated buffers; the `TItem` holds a pointer into that buffer. This lets Sto support large objects, though not for free.
 
 > - In TObject: why do you use a "lock" method rather than a "trylock" method?
 >   If a logical item is already locked by another transaction, then the current
@@ -111,10 +113,14 @@ We're going to experiment with trylock, thanks!
 > 
 > - In figure 2, the version in each vs_[i] is managed independently. This is
 >   different than TL2. Can you explain the differences?
-> 
+
+In TL2 there's a single version number pool for all memory locations; in STO each data structure manages its own version numbers. This fits in with our overall design of leaving data layout decisions to the data structure designers. It has some cache layout benefits (putting version numbers next to data).
+
 > - Can you describe a concrete scenario where the extended version check
 >   (section 3.5) improves the quick check?
-> 
+
+Yes, we'll do this.
+
 > -  The authors should evaluate the performance of STO for read-only
 >    transactions. This is expected to be high since STO checks all read items
 >    in read-only transactions (in contrast to other STM approaches). If we
@@ -134,7 +140,9 @@ We're going to experiment with trylock, thanks!
 > 4) T1 reads 100 from A[2] (by calling A.get(2))
 > 5) T1 can commit even though it has observed an inconsistent state (assuming
 >    that T1 does not check A[1] and A[2])
-> 
+
+This commit protocol is incorrect, but as the reviewer notes, it's not our commit protocol.
+
 > ===========================================================================
 >                          EuroSys 2016 Review #220B
 > ---------------------------------------------------------------------------
@@ -220,12 +228,17 @@ We're going to experiment with trylock, thanks!
 > and cannot commute. The resulting system looks winds up with a remarkably
 > different-looking solution (hence the oversight is non-fatal)
 > despite the strikingly similar motivation and fundamental insights. 
-> 
+
+We will have more on Galois.
+
 > Returning to the question of proper baselines: as I mentioned 
 > previously, the STAMP comparison TL2 is unfair, as TL2 is trying
 > to achieve something much more general. This paper neither characterizes
 > the loss of generality/programmability in STO, nor compares to a
 > baseline that admits arbitrarily specialized concurrent data structures.
+
+There's some room for discussion here. On the one hand, there isn't really a loss of generality in STO. Thanks to our `GenericSTM` data structure, STO can support transactions on arbitrary memory words, just as TL2 does; we use this facility to make STAMP work. Our experience with STAMP and TL2 also convinced us that TL2/generic-STM is just not that programmable for users. But on the other hand, generic STM concurrency isn't the point of STO.
+
 > In sum: of course you can do better with specialization, and the 
 > STAMP results are exactly what we should expect. I would have rated
 > the paper much higher had it handled this issue better. 
@@ -244,7 +257,9 @@ We're going to experiment with trylock, thanks!
 > It seems entirely plausible to me that SLO has indeed solved these
 > problems, but some explicit treatment in the text would eliminate
 > a lot of guesswork for readers. 
-> 
+
+A fair question. We hope our final version will clarify these issues.
+
 > * The paper (and potentially the code) could benefit from much
 > clearer nomenclature. A particular sore spot is "TItem"--"item"
 > is so watery that it betrays almost nothing about what TItem's
@@ -370,12 +385,20 @@ We're going to experiment with trylock, thanks!
 > 
 > The paper should also compare transactional boosting in its
 > evaluation. 
-> 
+
+We've reached out to the transactional boosting authors. They are not going to be able to provide us with a boosting implementation, so we are working on our own. This process is going well, and we expect to compare with our implementation of boosting in the final version. However, the results may not be as expected. In particular, on our benchmarks, we are finding boosting performs *worse* than plain old TL2. Some of this may be implementation bugs that we can iron out by the final copy deadline. But so far the effect seems real.
+
+Obviously though, this isn't how people think boosting performs. We believe that the reason is STAMP's choice of data structures. The boosting paper evaluates a STAMP benchmark that heavily uses a red-black tree as an unordered key-value store. This seemed crazy to us. Red-black trees are bad data structures for concurrent access, and *absolutely horrible* for unordered STMs (because frequent rebalancing causes memory conflicts and needless aborts). So in our paper, we replaced the RB tree with a concurrent hashtable. We thought this was fair: it makes STAMP perform much better under TL2, which makes STO's performance win that much sweeter. But the original boosting paper wins over TL2 *on red-black trees*. We think this is because the TL2 RBtree costs are enormous. But when applied to hash tables (our current boosting implementation), the TL2 overheads aren't that bad, and boosting just adds overhead (unless contention is very very high).
+
+Anyway we are still tracking this down and will have more to report soon. We may evaluate red-black trees.
+
 > While the paper as a whole is well written, I would like the authors
 > to provide more details on the commit algorithm particularly with
 > respect to commuting actions. What happens if commutative cannot be
 > explicitly reduced to reads and writes?
-> 
+
+????
+
 > ===========================================================================
 >                          EuroSys 2016 Review #220D
 > ---------------------------------------------------------------------------
@@ -415,7 +438,9 @@ We're going to experiment with trylock, thanks!
 > 
 > The main problem is that it misses a comparison with traditional boosting techniques, which are simpler to implement. If we take the results reported in [17] for vacation STAMP benchmark, speedup is higher than the speedup reported in this paper for STO (although the results are not with the same number of threads, machine).
 > Without this evaluation it is hard to assess the benefits of STO when compared with related work.
-> 
+
+See above on boosting.
+
 > The results of section 5.3 seem to show that creating new data types from others is far from trivial — looking at the results of fig. 4, it seems that having a single lock over the complete data structure would be better than using STO TVector. Is my conclusion correct?
 > 
 > Section 5.7 adds little in its current form. I agree that discussing the programmer experience is interesting, but the section is too small for being helpful. Maybe you can add some code with before and after versions. Also, you say that the code shrank by 41 lines, but you leave to the author to guess where the size decrease came from.
@@ -485,7 +510,9 @@ We're going to experiment with trylock, thanks!
 > Page 3: aren't --> are not
 > 
 > Please, do not use contractions in formal text (there are more in the paper).
-> 
+
+We won't follow this advice.
+
 > ===========================================================================
 >                                   Comment
 > ---------------------------------------------------------------------------
