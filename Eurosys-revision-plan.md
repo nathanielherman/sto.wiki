@@ -90,7 +90,7 @@ FWIW, if opacity is enabled, we don't need to check all read items.
 >   not conflict on the counter. Can you explain what kind of commutativity
 >   properties can be utilized by STO?
 
-* We *can* support the counter example. We'll talk about that.
+* We *can* support the counter example. We'll talk about exactly how.
 * We're not sure that we can precisely characterize exactly which commutativity properties can be utilized (though we've read much of the commutativity literature), but we will try.
 
 > - Regarding "Unlike STO, however, these approaches integrate the data
