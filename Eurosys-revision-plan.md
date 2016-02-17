@@ -89,7 +89,10 @@ FWIW, if opacity is enabled, we don't need to check all read items.
 >   example, it is not clear how STO can use the fact that the transactions do
 >   not conflict on the counter. Can you explain what kind of commutativity
 >   properties can be utilized by STO?
-> 
+
+* We *can* support the counter example. We'll talk about that.
+* We're not sure that we can precisely characterize exactly which commutativity properties can be utilized (though we've read much of the commutativity literature), but we will try.
+
 > - Regarding "Unlike STO, however, these approaches integrate the data
 >   structures into a concrete untyped memory-word-based STM " (section 2,
 >   paragraph 3): I am not sure that in  [14,16,17] the data structures are
