@@ -47,9 +47,9 @@ We will try to fix this.
 >   have an irreversible effect (e.g., transaction may write to memory that is
 >   not protected/managed by STO).
 
-I'm not sure how best to address this. We clearly need to address this misunderstanding, but it feels to us like that might be difficult.
+We clearly need to address this misunderstanding. We're not sure how best to do it though.
 
-First off, the *application* disables opacity (via a compile time switch). We don't disable opacity independent of the application. So the application promises that it will behave safely. STO applications also promise that transactions will not have irreversible effect. This is not actually different from TL2/STAMP (a TL2/STAMP application can write to arbitrary memory inside a transaction, including memory not managed by the STM).
+First off, the *application* disables opacity (via a compile time switch). We don't disable opacity independent of the application. So the application promises that it will behave safely. STO applications also promise that transactions will not have irreversible effect. This is not actually different from TL2/STAMP absent compiler support (a TL2/STAMP application can write to arbitrary memory inside a transaction, including memory not managed by the STM).
 
 How do we know that disabling opacity is safe for a given application? Well, here is a toy application for which disabling opacity is safe:
 
@@ -78,7 +78,7 @@ Perhaps what's needed is a set of rules that describe when opacity can be safely
 >   always checks all read items (in TL2, for example, a read-only transaction
 >   is not required to check all read items). See more details below.
 
-FWIW, if opacity is enabled, we don't need to check all read items.
+FWIW, when opacity is enabled, we don't need to check all read items. Opacity is a global switch, so we will implement an optimized commit protocol for read-only transactions when it is on.
 
 >                    ===== Comments for the authors =====
 > 
@@ -92,6 +92,8 @@ FWIW, if opacity is enabled, we don't need to check all read items.
 
 * We *can* support the counter example. We'll talk about exactly how.
 * We're not sure that we can precisely characterize exactly which commutativity properties can be utilized (though we've read much of the commutativity literature), but we will try.
+
+This appears to be a misunderstanding based on our terms “read version” and “write value.” Although the STO code centers around things we call “reads” and “writes”, individual data structure operations can use these things as they wish. It might be better to call them “observations” and “mutations.” A counter increment operation, for example, might store an item with a “mutation” of “INCREMENT COUNTER BY ONE” and no “observation”. At that point STO will correctly detect that the operations do not conflict.
 
 > - Regarding "Unlike STO, however, these approaches integrate the data
 >   structures into a concrete untyped memory-word-based STM " (section 2,
@@ -113,7 +115,9 @@ We're going to experiment with trylock, thanks!
 
 > - If the global version is stored in a single global variable, then why do you
 >   need to call "increment_version" in figure 2?
-> 
+
+This is a good catch. It should read `vs_[it.itemid<int>()] = Sto::commit_tid()`.
+
 > - In figure 2, the version in each vs_[i] is managed independently. This is
 >   different than TL2. Can you explain the differences?
 
@@ -130,7 +134,9 @@ Yes, we'll do this.
 >    ignore for a moment the side-effects that disabling opacity may cause, and
 >    assume that opacity may indeed be disabled as suggested in the paper, then
 >    this additional overhead is inherently required.
-> 
+
+The overhead is required, but only if opacity is disabled. When opacity is enabled, as it is in most of our benchmarks, we don't require the overhead.
+
 > The following example shows that if opacity is disabled and STO would not
 > check all read items in read-only transactions, then the commit protocol would
 > be incorrect. Consider the following execution where T1 and T2 are two
@@ -240,7 +246,9 @@ We will have more on Galois.
 > the loss of generality/programmability in STO, nor compares to a
 > baseline that admits arbitrarily specialized concurrent data structures.
 
-There's some room for discussion here. On the one hand, there isn't really a loss of generality in STO. Thanks to our `GenericSTM` data structure, STO can support transactions on arbitrary memory words, just as TL2 does; we use this facility to make STAMP work. Our experience with STAMP and TL2 also convinced us that TL2/generic-STM is just not that programmable for users. But on the other hand, generic STM concurrency isn't the point of STO.
+There's some room for discussion here. On the one hand, there isn't really a loss of generality in STO. Thanks to our `GenericSTM` data structure, STO can support transactions on arbitrary memory words, just as TL2 does; we use this facility to make STAMP work. Our experience with STAMP and TL2 also convinced us that absent compiler support, TL2/generic-STM is just not that programmable for users. But on the other hand, generic STM concurrency isn't the point of STO.
+
+We're not sure what the “baseline that admits arbitrarily specialized concurrent data structures” should be. Probably the answer is boosting, about which more below.
 
 > In sum: of course you can do better with specialization, and the 
 > STAMP results are exactly what we should expect. I would have rated
@@ -261,7 +269,7 @@ There's some room for discussion here. On the one hand, there isn't really a los
 > problems, but some explicit treatment in the text would eliminate
 > a lot of guesswork for readers. 
 
-A fair question. We hope our final version will clarify these issues.
+A fair question. We do allow composition of transactional objects. Our final version will clarify these issues.
 
 > * The paper (and potentially the code) could benefit from much
 > clearer nomenclature. A particular sore spot is "TItem"--"item"
@@ -271,7 +279,9 @@ A fair question. We hope our final version will clarify these issues.
 > or at least more concrete definitions. The text elucidates TItem
 > as "the logical item" class, which isn't much help. Subsequent text
 > helps somewhat, but it could be better. 
-> 
+
+Fair!
+
 > * Very cool use of RCU (end of section 3). Nice! 
 > 
 > * The techniques described at the end of the "Read-my-writes"
@@ -389,9 +399,9 @@ A fair question. We hope our final version will clarify these issues.
 > The paper should also compare transactional boosting in its
 > evaluation. 
 
-We've reached out to the transactional boosting authors. They are not going to be able to provide us with a boosting implementation, so we are working on our own. This process is going well, and we expect to compare with our implementation of boosting in the final version. However, the results may not be as expected. In particular, on our benchmarks, we are finding boosting performs *worse* than plain old TL2. Some of this may be implementation bugs that we can iron out by the final copy deadline. But so far the effect seems real.
+We've reached out to the transactional boosting authors. They are not going to be able to provide us with a boosting implementation, so we are working on our own version. This process is going well, and we expect to compare with our implementation of boosting in the final version. However, the results may not be as expected. In particular, on our benchmarks, we are finding boosting performs *very similarly* as plain old TL2 (like 5% faster). This is in great contrast with the original boosting paper. Some of this may be implementation bugs that we can iron out by the final copy deadline. But the effect seems real.
 
-Obviously though, this isn't how people think boosting performs. We believe that the reason is STAMP's choice of data structures. The boosting paper evaluates a STAMP benchmark that heavily uses a red-black tree as an unordered key-value store. This seemed crazy to us. Red-black trees are bad data structures for concurrent access, and *absolutely horrible* for unordered STMs (because frequent rebalancing causes memory conflicts and needless aborts). So in our paper, we replaced the RB tree with a concurrent hashtable. We thought this was fair: it makes STAMP perform much better under TL2, which makes STO's performance win that much sweeter. But the original boosting paper wins over TL2 *on red-black trees*. We think this is because the TL2 RBtree costs are enormous. But when applied to hash tables (our current boosting implementation), the TL2 overheads aren't that bad, and boosting just adds overhead (unless contention is very very high).
+Obviously, this isn't how people think boosting performs. The reason appears to be STAMP's choice of data structures. The boosting paper evaluates a STAMP benchmark that heavily uses a red-black tree as an unordered key-value store. This seemed crazy to us. Red-black trees are bad data structures for concurrent access, and *absolutely horrible* for unordered STMs (because frequent rebalancing causes memory conflicts and needless aborts). So in our paper, we replaced the RB tree with a concurrent hashtable. We thought this was fair: it makes STAMP perform much better under TL2, which makes STO's performance win that much sweeter. But the original boosting paper wins over TL2 *on red-black trees*. We think this is because the TL2 RBtree costs are enormous. But when applied to hash tables (our current boosting implementation), the TL2 overheads aren't that bad, and boosting adds overhead (unless contention is very very high).
 
 Anyway we are still tracking this down and will have more to report soon. We may evaluate red-black trees.
 
@@ -400,7 +410,7 @@ Anyway we are still tracking this down and will have more to report soon. We may
 > respect to commuting actions. What happens if commutative cannot be
 > explicitly reduced to reads and writes?
 
-????
+See above. We think our names of “reads” and “writes” has misled the reviewer. Commuting actions are mapped onto observations and mutations, and their semantics implemented by data structures. So a commuting action is *not* required to map onto *literal* reads and writes.
 
 > ===========================================================================
 >                          EuroSys 2016 Review #220D
@@ -445,9 +455,13 @@ Anyway we are still tracking this down and will have more to report soon. We may
 See above on boosting.
 
 > The results of section 5.3 seem to show that creating new data types from others is far from trivial — looking at the results of fig. 4, it seems that having a single lock over the complete data structure would be better than using STO TVector. Is my conclusion correct?
-> 
+
+We'll evaluate this, and we may replace this benchmark altogether—we have better examples of iterator use now.
+
 > Section 5.7 adds little in its current form. I agree that discussing the programmer experience is interesting, but the section is too small for being helpful. Maybe you can add some code with before and after versions. Also, you say that the code shrank by 41 lines, but you leave to the author to guess where the size decrease came from.
-> 
+
+We aren't sure this section will make it into the final version—we have more to talk about.
+
 > You introduce the term “conflict prevention” for something that, for what I can tell, is commonly known as “concurrency control”.
 > 
 > ===========================================================================
@@ -490,7 +504,9 @@ See above on boosting.
 > * Some related work on STM seems to be missing (see my note below)
 > 
 > * The use of types is quite straightforward
-> 
+
+?
+
 >                    ===== Comments for the authors =====
 > 
 > All in all, I like the idea of programmers having control on their transactional
@@ -514,7 +530,7 @@ See above on boosting.
 > 
 > Please, do not use contractions in formal text (there are more in the paper).
 
-We won't follow this advice.
+Sorry, we won't follow this advice.
 
 > ===========================================================================
 >                                   Comment
