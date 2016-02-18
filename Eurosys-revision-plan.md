@@ -95,6 +95,41 @@ FWIW, when opacity is enabled, we don't need to check all read items. Opacity is
 
 This appears to be a misunderstanding based on our terms “read version” and “write value.” Although the STO code centers around things we call “reads” and “writes”, individual data structure operations can use these things as they wish. It might be better to call them “observations” and “mutations.” A counter increment operation, for example, might store an item with a “mutation” of “INCREMENT COUNTER BY ONE” and no “observation”. At that point STO will correctly detect that the operations do not conflict.
 
+Here's a counter example (needs more checking):
+
+```
+class TCounter : public TObject {
+    unsigned val_;
+    version_type v_;
+public:
+    void increment() {
+        auto it = Sto::item(this, 0);
+        if (!it.has_write())
+            it.add_write(0U);
+        it.add_write(it.write_value<unsigned>() + 1);
+    }
+    unsigned value() const {
+        auto it = Sto::item(this, 0).add_read(v_);
+        return val_ + (it.has_write() ? it.write_value<unsigned>() : 0);
+    }
+
+    void lock(TItem&) {
+        v_.lock();
+    }
+    void check(const TItem& it) const {
+        return v_.same_version(it.read_version<version_type>()) && (!v_.locked() || it.has_write());
+    }
+    void install(TItem& it) {
+        val_ += it.write_value<unsigned>();
+    }
+    void unlock(TItem& it) {
+        v_.unlock();
+    }
+}
+```
+
+Note that increment *does not observe anything*, so a transaction that increments the counter will *never* conflict with any other transaction. (Two transactions that increment will serialize on the lock, but they won't conflict.)
+
 > - Regarding "Unlike STO, however, these approaches integrate the data
 >   structures into a concrete untyped memory-word-based STM " (section 2,
 >   paragraph 3): I am not sure that in  [14,16,17] the data structures are
