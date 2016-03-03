@@ -2,7 +2,11 @@
 
 ## Red-black tree as map
 
-* `vacation` low contention (`vacation -n2 -q90 -u98 -r1048576 -t4194304`), run time in seconds, the lower the better:
+* `vacation` low contention (`vacation -n2 -q90 -u98 -r1048576 -t4194304`), run time in seconds, the lower the better (run on our mat machine):
+  + 1 thread
+    - tl2: 33.66
+    - boosting: 17.41
+    - sto: 17.57
   + at 4 threads
     - tl2: 10.14
     - boosting: 6.40
@@ -12,7 +16,7 @@
     - boosting: 3.48
     - sto: 3.47
 
-## Nate's original results
+## Nate's original results (hashtable)
 
 ```
 low contention vacation (4 threads):
