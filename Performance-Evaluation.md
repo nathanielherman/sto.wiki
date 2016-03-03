@@ -11,3 +11,17 @@
     - tl2: 3.51
     - boosting: 3.48
     - sto: 3.47
+
+## Nate's original results
+
+```
+low contention vacation (4 threads):
+tl2: 3.332613
+boosting (+ tl2): 3.065580
+STO: 2.476305
+
+high contention vacation (4 threads):
+tl2: 5.026499
+boosting (+ tl2): 4.282064
+STO: 3.615399
+```
