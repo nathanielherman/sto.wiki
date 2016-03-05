@@ -6,15 +6,15 @@
   + 1 thread
     - tl2: 33.66
     - boosting: 17.97
-    - sto: 17.38
+    - sto: 16.61
   + at 4 threads
     - tl2: 10.14
     - boosting: 6.77
-    - sto: 6.52
+    - sto: 6.03
   + at 16 threads
     - tl2: 3.51
     - boosting: 3.09
-    - sto: 2.78
+    - sto: 2.52
 
 ## Nate's original results (hashtable)
 
