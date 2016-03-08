@@ -19,5 +19,5 @@ t2 {
 If we don't lock in the lock phase, these can both commit at the same time. The check() phases of both transactions will both succeed if they run at the same time, and then we end with a final state of l1 == [0], l2 == [0].
 
 But that is not a serial order.
-If t1 ran first and then t2, the final result would be l1 == [1], l2 == [0].
-If t2 ran first and then t1, the final result would be l1 == [0], l2 == [1].
+If t1 ran first and then t2, the final result would be `l1 == [1]`, `l2 == [0]`.
+If t2 ran first and then t1, the final result would be `l1 == [0]`, `l2 == [1]`.
