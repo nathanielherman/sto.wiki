@@ -4,17 +4,17 @@
 
 * `vacation` low contention (`vacation -n2 -q90 -u98 -r1048576 -t4194304`), run time in seconds, the lower the better (run on our mat machine):
   + 1 thread
-    - tl2: 33.66
-    - boosting: 17.97
-    - sto: 16.61
+    - tl2: 33.37
+    - boosting: 18.02
+    - sto: 16.69
   + at 4 threads
-    - tl2: 10.14
-    - boosting: 6.77
-    - sto: 6.03
+    - tl2: 9.95
+    - boosting: 6.27
+    - sto: 5.50
   + at 16 threads
-    - tl2: 3.51
-    - boosting: 3.09
-    - sto: 2.52
+    - tl2: 3.45
+    - boosting: 2.32
+    - sto: 1.84
 
 ## Nate's original results (hashtable)
 
