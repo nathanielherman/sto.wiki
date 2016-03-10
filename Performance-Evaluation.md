@@ -29,3 +29,21 @@ tl2: 5.026499
 boosting (+ tl2): 4.282064
 STO: 3.615399
 ```
+
+# STAMP: `vacation`
+
+```
+high contention (./vacation -n8 -q1 -u60 -r104857 -t4194304):
+      1       4      16
+seq:  6.648
+tl2:  -       86.98  102.5
+sto:  -       5.733  2.642
+sto+: -       6.432  2.669
+
+low contention (./vacation -n2 -q90 -u98 -r1048576 -t4194304):
+      1       4      16
+seq:  12.1
+tl2:  -       9.943  3.453
+sto:  -       5.578  1.846
+sto+: -       5.736  1.861
+```
