@@ -14,7 +14,7 @@ Run benchmarks:
  $ ./get_data.py 5                  # this number "5" should the same as the one passed above 
  ```
 
-2. The last command (`get_data.py`) should print a rather crypt summary of the results... to
+2. The last command (`get_data.py`) should print a cryptic summary of the results... to
 generate the graph, copy a newly generated file `processed_scalability_overhead.json` to the `microbenchmarks/`
 directory in the **paper repository** and execute
 
