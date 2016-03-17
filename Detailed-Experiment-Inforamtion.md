@@ -34,6 +34,29 @@ genSTM     159.3   147.6
 
 ### genome
 
+STO version: [1807181(+)](https://github.com/nathanielherman/sto/commit/18071813405b00f5588e320e642731123b17ee41) (trylock spins for 1<<14 times)
+
+Parameters:
+
+`./genome -t1 -g16384 -s64 -n16777216`
+
+Result summary:
+
+```
+n              4      16
+seq        6.637
+stm        2.281   1.206
+sto        1.608  0.8354
+genSTM     47.25   39.67
+{'seq' :    6.637, 'sto' :    1.608, 'stm' :    2.281, 'gen' :    47.25}
+{'seq' :    6.637, 'sto' :    1.575, 'stm' :    2.252, 'gen' :     46.7}
+{'seq' :    6.637, 'sto' :    1.686, 'stm' :    2.367, 'gen' :    48.34}
+
+{'seq' :    6.637, 'sto' :   0.8354, 'stm' :    1.206, 'gen' :    39.67}
+{'seq' :    6.637, 'sto' :   0.7943, 'stm' :    1.146, 'gen' :    39.02}
+{'seq' :    6.637, 'sto' :   0.8768, 'stm' :    1.299, 'gen' :    42.09}
+```
+
 ### kmeans
 
 ### labyrinth
