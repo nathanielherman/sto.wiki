@@ -10,7 +10,7 @@ Parameters:
 
 ### intruder
 
-STO version: [de0c2a3](https://github.com/nathanielherman/sto/commit/de0c2a33f73bf7009f157439261d59d92f604d2f)
+STO version: [1807181](https://github.com/nathanielherman/sto/commit/18071813405b00f5588e320e642731123b17ee41)
 
 Parameters:
 
@@ -61,7 +61,7 @@ genSTM     47.25   39.67
 
 ### labyrinth
 
-STO version: [de0c2a3](https://github.com/nathanielherman/sto/commit/de0c2a33f73bf7009f157439261d59d92f604d2f)
+STO version: [1807181](https://github.com/nathanielherman/sto/commit/18071813405b00f5588e320e642731123b17ee41)
 
 Parameters:
 
@@ -86,3 +86,14 @@ genSTM     17.75   7.515
 ### vacation
 
 ### bayes
+
+STO version: [1807181](https://github.com/nathanielherman/sto/commit/18071813405b00f5588e320e642731123b17ee41)
+
+Parameters:
+
+`./bayes -t1 -v32 -r4096 -n10 -p40 -i2 -e9 -s1`
+
+Result summary:
+
+```
+```
