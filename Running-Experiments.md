@@ -1,5 +1,5 @@
 ## Micro-benchmarks
-Prerequisites: build `concurrent` executable, make sure `ARRAY_SZ` is 1 million
+Prerequisites: build the `concurrent` executable; make sure `ARRAY_SZ` is 1 million
 ```text
 $ make concurrent
 ```
