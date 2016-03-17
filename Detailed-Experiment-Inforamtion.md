@@ -59,6 +59,29 @@ genSTM     47.25   39.67
 
 ### kmeans
 
+STO version: [1807181](https://github.com/nathanielherman/sto/commit/18071813405b00f5588e320e642731123b17ee41)
+
+Parameters:
+
+`./kmeans -p1 -m160 -n160 -t0.001 -i inputs/random-n65536-d32-c16.txt`
+
+Result summary:
+
+```
+n              4      16
+seq        20.82
+stm        7.346    2.25
+sto        5.312   1.748
+genSTM     6.838    2.32
+{'seq' :    20.82, 'sto' :    5.312, 'stm' :    7.346, 'gen' :    6.838}
+{'seq' :    20.82, 'sto' :    5.132, 'stm' :    6.618, 'gen' :    6.734}
+{'seq' :    20.82, 'sto' :    6.034, 'stm' :    8.701, 'gen' :    7.324}
+
+{'seq' :    20.82, 'sto' :    1.748, 'stm' :     2.25, 'gen' :     2.32}
+{'seq' :    20.82, 'sto' :    1.662, 'stm' :    2.163, 'gen' :     2.15}
+{'seq' :    20.82, 'sto' :    1.859, 'stm' :    2.753, 'gen' :    2.378}
+```
+
 ### labyrinth
 
 STO version: [1807181](https://github.com/nathanielherman/sto/commit/18071813405b00f5588e320e642731123b17ee41)
