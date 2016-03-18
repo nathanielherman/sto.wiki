@@ -123,15 +123,16 @@ n                  4        16
 seq            12.72
 stm            10.35     3.628
 STO            5.466     1.779
+STOplus        5.612     1.839
 gen            11.11     6.297
 boosting       5.856     2.519
-{'seq' :    12.72, 'stm' :    10.35, 'STO' :    5.466, 'gen' :    11.11, 'boosting' :    5.856}
-{'seq' :    12.72, 'stm' :     10.3, 'STO' :    5.409, 'gen' :     11.0, 'boosting' :    5.853}
-{'seq' :    12.72, 'stm' :    10.38, 'STO' :    5.485, 'gen' :    11.24, 'boosting' :    5.877}
+{'seq' :    12.72, 'stm' :    10.35, 'STO' :    5.466, 'STOplus' :    5.612, 'gen' :    11.11, 'boosting' :    5.856}
+{'seq' :    12.72, 'stm' :     10.3, 'STO' :    5.409, 'STOplus' :    5.534, 'gen' :     11.0, 'boosting' :    5.853}
+{'seq' :    12.72, 'stm' :    10.38, 'STO' :    5.485, 'STOplus' :    5.651, 'gen' :    11.24, 'boosting' :    5.877}
 
-{'seq' :    12.72, 'stm' :    3.628, 'STO' :    1.779, 'gen' :    6.297, 'boosting' :    2.519}
-{'seq' :    12.72, 'stm' :    3.608, 'STO' :    1.763, 'gen' :    6.042, 'boosting' :    2.106}
-{'seq' :    12.72, 'stm' :    3.724, 'STO' :    1.783, 'gen' :    6.483, 'boosting' :    3.295}
+{'seq' :    12.72, 'stm' :    3.628, 'STO' :    1.779, 'STOplus' :    1.839, 'gen' :    6.297, 'boosting' :    2.519}
+{'seq' :    12.72, 'stm' :    3.608, 'STO' :    1.763, 'STOplus' :    1.828, 'gen' :    6.042, 'boosting' :    2.106}
+{'seq' :    12.72, 'stm' :    3.724, 'STO' :    1.783, 'STOplus' :    2.000, 'gen' :    6.483, 'boosting' :    3.295}
 
 HIGH CONTENTION
 n                  4        16
