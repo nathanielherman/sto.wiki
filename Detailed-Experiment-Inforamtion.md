@@ -10,7 +10,7 @@ Parameters:
 
 ### intruder
 
-STO version: [1807181](https://github.com/nathanielherman/sto/commit/18071813405b00f5588e320e642731123b17ee41)
+STO version: [3a04370](https://github.com/nathanielherman/sto/commit/3a043705937d0dba3ed5b32cdc6a86a0e97ffb73)
 
 Parameters:
 
@@ -34,7 +34,7 @@ genSTM     159.3   147.6
 
 ### genome
 
-STO version: [1807181(+)](https://github.com/nathanielherman/sto/commit/18071813405b00f5588e320e642731123b17ee41) (trylock spins for 1<<14 times)
+STO version: [3a04370(+)](https://github.com/nathanielherman/sto/commit/3a043705937d0dba3ed5b32cdc6a86a0e97ffb73) (trylock spins for 1<<14 times)
 
 Parameters:
 
@@ -59,7 +59,7 @@ genSTM     47.25   39.67
 
 ### kmeans
 
-STO version: [1807181](https://github.com/nathanielherman/sto/commit/18071813405b00f5588e320e642731123b17ee41)
+STO version: [3a04370](https://github.com/nathanielherman/sto/commit/3a043705937d0dba3ed5b32cdc6a86a0e97ffb73)
 
 Parameters:
 
@@ -84,7 +84,7 @@ genSTM     6.838    2.32
 
 ### labyrinth
 
-STO version: [1807181](https://github.com/nathanielherman/sto/commit/18071813405b00f5588e320e642731123b17ee41)
+STO version: [3a04370](https://github.com/nathanielherman/sto/commit/3a043705937d0dba3ed5b32cdc6a86a0e97ffb73)
 
 Parameters:
 
@@ -136,7 +136,7 @@ boosting       5.856     2.519
 HIGH CONTENTION
 n                  4        16
 seq            25.99
-stm            835.4 1.013e+03
+stm            835.4      1013
 STO            28.92     32.37
 gen            533.1     651.4
 boosting       20.96     15.15
@@ -150,7 +150,7 @@ boosting       20.96     15.15
 ```
 ### bayes
 
-STO version: [1807181](https://github.com/nathanielherman/sto/commit/18071813405b00f5588e320e642731123b17ee41)
+STO version: [3a04370](https://github.com/nathanielherman/sto/commit/3a043705937d0dba3ed5b32cdc6a86a0e97ffb73)
 
 Parameters:
 
