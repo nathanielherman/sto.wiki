@@ -108,12 +108,12 @@ genSTM     17.75   7.515
 
 ### vacation
 
-STO version:
+STO version: [3a04370](https://github.com/nathanielherman/sto/commit/3a043705937d0dba3ed5b32cdc6a86a0e97ffb73)
 
 Parameters:
 
 * Low contention: `./vacation -c1 -n2 -q90 -u98 -r1048576 -t4194304`
-* High contention:
+* High contention: `./vacation -c1 -n4 -q1 -u90 -r184857 -t12194304`
 
 Result summary:
 
@@ -134,6 +134,19 @@ boosting       5.856     2.519
 {'seq' :    12.72, 'stm' :    3.724, 'STO' :    1.783, 'gen' :    6.483, 'boosting' :    3.295}
 
 HIGH CONTENTION
+n                  4        16
+seq            25.99
+stm            835.4 1.013e+03
+STO            28.92     32.37
+gen            533.1     651.4
+boosting       20.96     15.15
+{'seq' :    25.99, 'stm' :    835.4, 'STO' :    28.92, 'gen' :    533.1, 'boosting' :    20.96}
+{'seq' :    25.99, 'stm' :    826.7, 'STO' :    28.68, 'gen' :    527.9, 'boosting' :    19.74}
+{'seq' :    25.99, 'stm' :    841.6, 'STO' :    29.16, 'gen' :    547.0, 'boosting' :    21.65}
+
+{'seq' :    25.99, 'stm' : 1.013e+03, 'STO' :    32.37, 'gen' :    651.4, 'boosting' :    15.15}
+{'seq' :    25.99, 'stm' :    983.4, 'STO' :    31.52, 'gen' :    631.1, 'boosting' :    15.07}
+{'seq' :    25.99, 'stm' : 1.043e+03, 'STO' :    33.53, 'gen' :    672.6, 'boosting' :    15.19}
 ```
 ### bayes
 
