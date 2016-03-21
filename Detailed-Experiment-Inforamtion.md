@@ -1,7 +1,7 @@
 ## Micro-benchmarks
 
 ### Scalability
-STO version: [3e374b9(!)](https://github.com/nathanielherman/sto/commit/3e374b99a747f3974a89cdd61f2d859b1d10d938)
+STO version: [221040e](https://github.com/nathanielherman/sto/commit/221040e328b3fde8b96c5790aa69d07c13e44fb0)
 
 Parameters:
 
