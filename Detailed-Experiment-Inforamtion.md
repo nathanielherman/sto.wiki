@@ -1,10 +1,29 @@
 ## Micro-benchmarks
 
+### Scalability
 STO version: [3e374b9(!)](https://github.com/nathanielherman/sto/commit/3e374b99a747f3974a89cdd61f2d859b1d10d938)
 
 Parameters:
 
 `./concurrent 3 --ntrans=8000000`, use `array` or `array_nonopaque`
+
+### Transaction sizes
+STO verison: [221040e](https://github.com/nathanielherman/sto/commit/221040e328b3fde8b96c5790aa69d07c13e44fb0)
+
+Parameters:
+
+`./concurrent 3 array-nonopaque`, total number of items 7096320, median run time in seconds
+
+Results:
+
+```
+txn size, time-1th, time-16th, speedup@16
+       1,   1.4444,    0.1168,    12.3679
+       4,   0.9890,    0.0798,    12.3904
+       8,   0.9681,    0.0761,    12.7184
+     128,   0.9315,    0.0728,    12.7887
+     512,   1.1465,    0.0947,    12.1036
+```
 
 ##STAMP
 
