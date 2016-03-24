@@ -158,7 +158,7 @@ STOplus        5.612     1.839
 gen            11.11     6.297
 boosting       5.856     2.519
 
-swisstm        7.605   2.568
+swisstm        7.605     2.568
 
 {'seq' :    12.72, 'stm' :    10.35, 'STO' :    5.466, 'STOplus' :    5.612, 'gen' :    11.11, 'boosting' :    5.856, 'swisstm' :    7.605}
 {'seq' :    12.72, 'stm' :     10.3, 'STO' :    5.409, 'STOplus' :    5.534, 'gen' :     11.0, 'boosting' :    5.853, 'swisstm' :    7.549}
