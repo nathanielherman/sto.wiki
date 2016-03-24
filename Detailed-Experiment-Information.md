@@ -176,13 +176,24 @@ STO            28.92     32.37
 STOplus         17.8     6.923
 gen            533.1     651.4
 boosting       20.96     15.15
-{'seq' :    25.99, 'stm' :    835.4, 'STO' :    28.92, 'STOPlus' :     17.8, 'gen' :    533.1, 'boosting' :    20.96}
-{'seq' :    25.99, 'stm' :    826.7, 'STO' :    28.68, 'STOPlus' :    17.77, 'gen' :    527.9, 'boosting' :    19.74}
-{'seq' :    25.99, 'stm' :    841.6, 'STO' :    29.16, 'STOPlus' :    17.82, 'gen' :    547.0, 'boosting' :    21.65}
 
-{'seq' :    25.99, 'stm' :     1013, 'STO' :    32.37, 'STOPlus' :    6.923, 'gen' :    651.4, 'boosting' :    15.15}
-{'seq' :    25.99, 'stm' :    983.4, 'STO' :    31.52, 'STOPlus' :    6.804, 'gen' :    631.1, 'boosting' :    15.07}
-{'seq' :    25.99, 'stm' :     1043, 'STO' :    33.53, 'STOPlus' :    7.161, 'gen' :    672.6, 'boosting' :    15.19}
+swisstm         24.2     23.04
+{'swisstm' :     24.2}
+{'swisstm' :    23.87}
+{'swisstm' :    24.59}
+
+{'swisstm' :    23.04}
+{'swisstm' :    21.43}
+{'swisstm' :     23.5}
+
+
+{'seq' :    25.99, 'stm' :    835.4, 'STO' :    28.92, 'STOPlus' :     17.8, 'gen' :    533.1, 'boosting' :    20.96, 'swisstm' :     24.2}
+{'seq' :    25.99, 'stm' :    826.7, 'STO' :    28.68, 'STOPlus' :    17.77, 'gen' :    527.9, 'boosting' :    19.74, 'swisstm' :    23.87}
+{'seq' :    25.99, 'stm' :    841.6, 'STO' :    29.16, 'STOPlus' :    17.82, 'gen' :    547.0, 'boosting' :    21.65, 'swisstm' :    24.59}
+
+{'seq' :    25.99, 'stm' :     1013, 'STO' :    32.37, 'STOPlus' :    6.923, 'gen' :    651.4, 'boosting' :    15.15, 'swisstm' :    23.04}
+{'seq' :    25.99, 'stm' :    983.4, 'STO' :    31.52, 'STOPlus' :    6.804, 'gen' :    631.1, 'boosting' :    15.07, 'swisstm' :    21.43}
+{'seq' :    25.99, 'stm' :     1043, 'STO' :    33.53, 'STOPlus' :    7.161, 'gen' :    672.6, 'boosting' :    15.19, 'swisstm' :     23.5}
 ```
 ### bayes
 
