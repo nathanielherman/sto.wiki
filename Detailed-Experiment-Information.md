@@ -240,3 +240,10 @@ readmywrites
 readmywrites_ht
 ([989488.0, 1007320.0, 1006490.0, 992477.0, 986015.0], [13360152.0, 13600154.0, 13589361.0, 13399892.0, 13313155.0])
 ```
+
+## Boosting microbenchmark
+Run the `exp_boosting_micro` function in `microbenchmarks/run_benchmarks.py` (output is experiment_data.json).
+To run manually is `./concurrent-executable 3 hash --nthreads=16 --ntrans=10000000 --opspertrans=50 --writepercent=0.1`.
+First you need the executables. `run_benchmarks.py` describes the commit used to generate them (022d56df086cbddc618a2feadc9ddbb9c3efc889). In particular you need concurrent.cc to have ARRAY_SZ `10000000`, and HASHTABLE_LOAD_FACTOR `1.1`. Then `concurrent-sto` is made with just `make concurrent`, `concurrent-boostingsto` is made with `make concurrent BOOSTING_STO=1`, and `concurrent-boostingstandalone` is made with `make concurrent BOOSTING_STANDALONE=1`.
+
+If you want to run STO-pessimistic, checkout `origin/pessimism` and `make concurrent BOOSTING_STO=1`. It's not supported in `run_benchmarks.py` yet but could be easily enough (I'll move it into master eventually but it's kinda gross right now.)
