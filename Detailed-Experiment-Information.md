@@ -85,7 +85,7 @@ swisstm    1.855  0.8736
 
 ### kmeans
 
-STO version: [2cfe959](https://github.com/nathanielherman/sto/commit/2cfe9596664019f7c993b63cda83cfac8747fb7e)
+STO version: [f822c92](https://github.com/nathanielherman/sto/commit/f822c9206c5da6f027ad356de71a31ca2850df5e)
 
 Parameters:
 
@@ -95,20 +95,20 @@ Result summary:
 
 ```
 n              4      16
-seq        21.22
-stm        13.37   6.915
-sto        5.679   2.316
-genSTM     6.898   3.286
+seq        20.84
+stm        8.383   2.707
+sto         5.31   1.928
+genSTM     6.892   2.344
 
 swisstm    5.653   2.119
 
-{'seq' :    21.22, 'sto' :    5.679, 'stm' :    13.37, 'gen' :    6.898, 'swisstm' :    5.653}
-{'seq' :    21.22, 'sto' :    5.665, 'stm' :    11.66, 'gen' :    6.619, 'swisstm' :    5.335}
-{'seq' :    21.22, 'sto' :    6.433, 'stm' :     18.0, 'gen' :    7.786, 'swisstm' :     6.51}
+{'seq' :    20.84, 'sto' :     5.31, 'stm' :    8.383, 'gen' :    6.892, 'swisstm' :    5.653}
+{'seq' :    20.84, 'sto' :    5.291, 'stm' :    8.232, 'gen' :    6.516, 'swisstm' :    5.335}
+{'seq' :    20.84, 'sto' :    5.457, 'stm' :    9.446, 'gen' :    7.582, 'swisstm' :     6.51}
 
-{'seq' :    21.22, 'sto' :    2.316, 'stm' :    6.915, 'gen' :    3.286, 'swisstm' :    2.119}
-{'seq' :    21.22, 'sto' :    2.132, 'stm' :    4.497, 'gen' :    2.336, 'swisstm' :    1.939}
-{'seq' :    21.22, 'sto' :    2.747, 'stm' :    7.847, 'gen' :    3.458, 'swisstm' :    2.611}
+{'seq' :    20.84, 'sto' :    1.928, 'stm' :    2.707, 'gen' :    2.344, 'swisstm' :    2.119}
+{'seq' :    20.84, 'sto' :    1.821, 'stm' :    2.587, 'gen' :    2.171, 'swisstm' :    1.939}
+{'seq' :    20.84, 'sto' :    2.235, 'stm' :    2.763, 'gen' :    2.555, 'swisstm' :    2.611}
 
 ```
 
