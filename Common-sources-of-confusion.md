@@ -17,7 +17,7 @@ This trick becomes problematic when TicToc timestamps require more space than a 
 
 Note that Masstree's `node_version`-typed values are just generic values from STO's point of view, so they must be added to read sets using `add_read()` instead of `observe()`.
 
-A misconception I had for a long time is that `observe()` checks for opacity and `add_read()` doesn't. This is **FALSE**. Both provides opacity.
+A misconception I had for a long time is that `observe()` checks for opacity and `add_read()` doesn't. This is **FALSE**. Both can provide opacity.
 
 ##3. `TransProxy::has_read()` and `TransProxy::has_observation()`?
 
