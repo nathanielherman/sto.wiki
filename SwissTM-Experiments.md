@@ -1,0 +1,91 @@
+## STO
+Commit version:
+
+Prerequisites: build the `concurrent` executable. In `concurrent.cc`, make sure `ARRAY_SZ` is *10 million*.
+```text
+$ make concurrent
+```
+
+Run the Random Reads & Writes microbenchmark:
+* Without pinning
+```text
+$ ./concurrent 3 array-nonopaque --ntrans=10000000 --opspertrans=100
+```
+* With pinning
+```text
+$ taskset -c 1,3,5,7 ./concurrent 3 array-nonopaque --ntrans=10000000 --opspertrans=100
+```
+Note: Make sure the processors selected are idle and on the same socket.
+
+To run the microbenchmark without conflicts, set the `NON_CONFLICTING` macro in `concurrent.cc` to 1, and rebuild and run the `concurrent` executable.
+
+Results on STOO:
+
+| | Conflicting | Non-Conflicting  |
+| ------------- |:-------------:| :-----:|
+| Pinning | 25.33 | 24.71 |
+| No Pinning | 31.83 | 23.51 |
+
+## STO Swiss Generic
+Commit version:
+
+Prerequisites: build the `concurrent` executable. In `concurrent.cc`, make sure `ARRAY_SZ` is *10 million*.
+```text
+$ make concurrent
+```
+
+Run the Random Reads & Writes microbenchmark:
+* Without pinning
+```text
+$ ./concurrent 3 swissgeneric --ntrans=10000000 --opspertrans=100
+```
+* With pinning
+```text
+$ taskset -c 1,3,5,7 ./concurrent 3 swissgeneric --ntrans=10000000 --opspertrans=100
+```
+Note: Make sure the processors selected are idle and on the same socket.
+
+To run the microbenchmark without conflicts, set the `NON_CONFLICTING` macro in `concurrent.cc` to 1, and rebuild and run the `concurrent` executable.
+
+Results on STOO:
+
+| | Conflicting | Non-Conflicting  |
+| ------------- |:-------------:| :-----:|
+| Pinning | 26.39 | 25.52 |
+| No Pinning | 35.04 | 30.64 |
+
+## SwissTM
+Commit version: 
+
+1. Download and install the  [`libatomic_ops`](https://github.com/ivmai/libatomic_ops/wiki/Download) library (version 7.4.4).
+2. Build the `libwlpdstm.a` binary (the result appears in `SwissTM/lib`).
+```text
+$ cd SwissTM
+$ make clean
+$ make
+```
+3. Compile the Random Reads & Writes microbenchmark. In `test_randomrws.cc`, make sure `ARRAY_SZ` is *10 million*, `ntrans` is *10 million*, and `opspertrans` is 100.
+```text
+$ cd SwissTM/test
+$ make random
+```
+4. Run the microbenchmark
+* Without pinning
+```text
+$ ./test_randomrws
+```
+* With pinning
+```text
+$ taskset -c 1,3,5,7 ./test_randomrws
+```
+Note: Make sure the processors selected are idle and on the same socket.
+
+To run the microbenchmark without conflicts, set the `NON_CONFLICTING` macro in `test_randomrws.cc` to 1, and rebuild and run the `test_randomrws` executable.
+
+Results on STOO:
+
+| | Conflicting | Non-Conflicting  |
+| ------------- |:-------------:| :-----:|
+| Pinning | 17.79 | 17.10 |
+| No Pinning | 25.16 | 17.18 |
+
