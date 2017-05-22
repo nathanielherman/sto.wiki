@@ -1,5 +1,5 @@
 ## STO
-Commit version:
+Commit version: [758b314](https://github.com/nathanielherman/sto/tree/758b3140a48640883a240fea05056c655483266d)
 
 Prerequisites: build the `concurrent` executable. In `concurrent.cc`, make sure `ARRAY_SZ` is *10 million*.
 ```text
@@ -27,7 +27,7 @@ Results on STOO:
 | No Pinning | 31.83 | 23.51 |
 
 ## STO Swiss Generic
-Commit version:
+Commit version: [d1fa3f3](https://github.com/nathanielherman/sto/tree/d1fa3f308192e028b11adb62c858c5978ea0d15a)
 
 Prerequisites: build the `concurrent` executable. In `concurrent.cc`, make sure `ARRAY_SZ` is *10 million*.
 ```text
@@ -55,7 +55,7 @@ Results on STOO:
 | No Pinning | 35.04 | 30.64 |
 
 ## SwissTM
-Commit version: 
+Commit version: [ef5e19b](https://github.com/WeirdSeven/SwissTM/tree/ef5e19bf3610c9d664fa7e203a842a856fdbd7b7)
 
 1. Download and install the  [`libatomic_ops`](https://github.com/ivmai/libatomic_ops/wiki/Download) library (version 7.4.4).
 2. Build the `libwlpdstm.a` binary (the result appears in `SwissTM/lib`).
