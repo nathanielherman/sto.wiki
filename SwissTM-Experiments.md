@@ -27,7 +27,7 @@ Results on STOO:
 | No Pinning | 31.83 | 23.51 |
 
 ## STO Swiss Generic
-Commit version: [d1fa3f3](https://github.com/nathanielherman/sto/tree/d1fa3f308192e028b11adb62c858c5978ea0d15a)
+Commit version: [c72e28c](https://github.com/nathanielherman/sto/tree/c72e28cebaf9d53eb46282e51a68edb280ffa28d)
 
 Prerequisites: build the `concurrent` executable. In `concurrent.cc`, make sure `ARRAY_SZ` is *10 million*.
 ```text
@@ -51,8 +51,8 @@ Results on STOO:
 
 | | Conflicting | Non-Conflicting  |
 | ------------- |:-------------:| :-----:|
-| Pinning | 26.39 | 25.52 |
-| No Pinning | 35.04 | 30.64 |
+| Pinning | 25.66 | 24.90 |
+| No Pinning | 31.61 | 19.38 |
 
 ## SwissTM
 Commit version: [ef5e19b](https://github.com/WeirdSeven/SwissTM/tree/ef5e19bf3610c9d664fa7e203a842a856fdbd7b7)
