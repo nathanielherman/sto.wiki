@@ -51,8 +51,8 @@ Results on STOO:
 
 | | Conflicting | Non-Conflicting  |
 | ------------- |:-------------:| :-----:|
-| Pinning | 25.66 | 24.90 |
-| No Pinning | 31.61 | 19.38 |
+| Pinning | 21.58 | 21.04 |
+| No Pinning | 26.17 | 17.72 |
 
 ## SwissTM
 Commit version: [ef5e19b](https://github.com/WeirdSeven/SwissTM/tree/ef5e19bf3610c9d664fa7e203a842a856fdbd7b7)
