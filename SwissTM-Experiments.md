@@ -13,7 +13,7 @@ $ ./concurrent 3 array-nonopaque --ntrans=10000000 --opspertrans=100
 ```
 * With pinning
 ```text
-$ taskset -c 1,3,5,7 ./concurrent 3 array-nonopaque --ntrans=10000000 --opspertrans=100
+$ taskset -c 1,3,5,7,9 ./concurrent 3 array-nonopaque --ntrans=10000000 --opspertrans=100
 ```
 Note: Make sure the processors selected are idle and on the same socket.
 
@@ -41,7 +41,7 @@ $ ./concurrent 3 swissgeneric --ntrans=10000000 --opspertrans=100
 ```
 * With pinning
 ```text
-$ taskset -c 1,3,5,7 ./concurrent 3 swissgeneric --ntrans=10000000 --opspertrans=100
+$ taskset -c 1,3,5,7,9 ./concurrent 3 swissgeneric --ntrans=10000000 --opspertrans=100
 ```
 Note: Make sure the processors selected are idle and on the same socket.
 
@@ -76,7 +76,7 @@ $ ./test_randomrws
 ```
 * With pinning
 ```text
-$ taskset -c 1,3,5,7 ./test_randomrws
+$ taskset -c 1,3,5,7,9 ./test_randomrws
 ```
 Note: Make sure the processors selected are idle and on the same socket.
 
